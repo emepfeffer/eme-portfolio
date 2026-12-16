@@ -1,7 +1,7 @@
 name: Deploy portfolio
 on:
   push:
-    branches: [design-preview]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
