@@ -1,0 +1,14 @@
+media:
+  input: public/images
+  output: /eme-portfolio/images
+content:
+  - name: journal
+    label: Journal
+    type: collection
+    path: src/content/journal
+    fields:
+      - {name: title, label: Title, type: string, required: true}
+      - {name: date, label: Date, type: date, required: true}
+      - {name: draft, label: Draft, type: boolean, default: true}
+      - {name: cover, label: Cover, type: image}
+      - {name: body, label: Text, type: rich-text}

@@ -1,0 +1,21 @@
+---
+import '../styles/global.css';
+const base = import.meta.env.BASE_URL;
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>eme — portfolio</title></head><body>
+<header><a href={base}>eme®</a><nav><a href="#work">Work</a><a href={base+'journal/'}>Journal</a><a href="#about">About</a></nav></header>
+<main><section class="hero"><canvas id="object" aria-hidden="true"></canvas><p class="eyebrow">Independent creative portfolio / in progress</p><h1>things<br/>in motion<span>.</span></h1><p>Film, visual storytelling & experiments.</p></section><section id="work"><h2>Selected work <sup>01</sup></h2><p>Project collection coming soon.</p></section><section id="about"><h2>About <sup>02</sup></h2><p>Emelie Pfeffer — film and visual storytelling.</p></section></main><footer>eme / portfolio</footer>
+<script>
+import * as THREE from 'three';
+const canvas = document.querySelector<HTMLCanvasElement>('#object');
+if(canvas && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+try {
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.z=5;
+const mesh=new THREE.Mesh(new THREE.TorusKnotGeometry(.9,.27,100,16),new THREE.MeshNormalMaterial());scene.add(mesh);
+const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};resize();new ResizeObserver(resize).observe(canvas);
+let x=0;window.addEventListener('pointermove',e=>{x=(e.clientX/innerWidth-.5)*2;});
+renderer.setAnimationLoop(()=>{mesh.rotation.y+=.008;mesh.rotation.x+=(x-mesh.rotation.x)*.025;renderer.render(scene,camera);});
+}catch{canvas.hidden=true;}
+}
+</script></body></html>
