@@ -53,7 +53,7 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
   .cv-entry time{font-size:clamp(18px,2.4vw,25px);font-weight:600;letter-spacing:-.04em}
   .cv-entry span{font-size:14px;font-weight:400}
   .cv-milestones li:nth-child(even) .cv-entry{grid-column:2;text-align:left}
-  .cv-dot{position:absolute;left:50%;top:50%;width:20px;height:18px;transform:translate(-50%,-50%);border-radius:48% 52% 47% 53%;background:#141414}
+  .cv-dot{position:absolute;left:50%;top:50%;width:13px;height:12px;transform:translate(-50%,-50%);border-radius:48% 52% 47% 53%;background:#141414}
   .cv-close{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);padding:12px 10px;white-space:nowrap;min-height:44px}
   .cv-close span{margin-left:4px}
   @media(max-width:600px){
@@ -111,7 +111,7 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
       for(let i=0;i<thread.length;i++){
         const q=thread[i],a=thread[Math.max(0,i-1)],b=thread[Math.min(thread.length-1,i+1)];
         const dx=b.x-a.x,dy=b.y-a.y,mag=Math.hypot(dx,dy)||1;
-        const radius=Math.max(4.5,scale*(10.8+1.45*Math.sin(q.t*37+.8)+.8*Math.sin(q.t*97+1.5)));
+        const radius=Math.max(2.4,scale*(10.8+1.45*Math.sin(q.t*37+.8)+.8*Math.sin(q.t*97+1.5)))*(1-.43*smooth(p));
         radii.push(radius);
         const nx=-dy/mag*radius,ny=dx/mag*radius;
         left.push((q.x+nx).toFixed(2)+' '+(q.y+ny).toFixed(2));
