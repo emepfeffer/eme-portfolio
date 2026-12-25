@@ -51,7 +51,7 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
   .cv-entry time{font-size:clamp(18px,2.4vw,25px);font-weight:600;letter-spacing:-.04em}
   .cv-entry span{font-size:14px;font-weight:400}
   .cv-milestones li:nth-child(even) .cv-entry{grid-column:2;text-align:left}
-  .cv-dot{position:absolute;left:50%;top:50%;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:#141414}
+  .cv-dot{position:absolute;left:50%;top:50%;width:20px;height:18px;transform:translate(-50%,-50%);border-radius:48% 52% 47% 53%;background:#141414}
   .cv-close{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);padding:12px 10px;white-space:nowrap;min-height:44px}
   .cv-close span{margin-left:4px}
   @media(max-width:600px){
@@ -73,34 +73,93 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
     const close = stage.querySelector<HTMLButtonElement>('.cv-close')!;
     const timeline = stage.querySelector<HTMLElement>('.cv-timeline')!;
     const section = stage.closest<HTMLElement>('.cv-section')!;
-    const count = 180, length = source.getTotalLength();
+    const count = 240, length = source.getTotalLength();
     const points = Array.from({length:count+1},(_,i)=>source.getPointAtLength(length*i/count));
+    // Unwrap tangent angles so the remaining coil can rotate continuously as the thread feeds out.
+    const angles:number[]=[];
+    points.forEach((point,i)=>{
+      const a=points[Math.max(0,i-1)], b=points[Math.min(count,i+1)];
+      let angle=Math.atan2(b.y-a.y,b.x-a.x);
+      if(i){while(angle-angles[i-1]>Math.PI)angle-=2*Math.PI;while(angle-angles[i-1]<-Math.PI)angle+=2*Math.PI;}
+      angles.push(angle);
+    });
+    const dots=Array.from(stage.querySelectorAll<HTMLElement>('.cv-dot'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = window.matchMedia('(max-width: 600px)');
     let progress = 0, frame = 0, width = 0;
-    function draw(p:number){
+    const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+    const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t)};
+    const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
+    const wave=(t:number)=>6*Math.sin(t*Math.PI*3.2)+2.2*(Math.sin(t*Math.PI*6.2+.65)-Math.sin(.65));
+    type ThreadPoint={x:number;y:number;t:number};
+    function draw(p:number,bounce=0){
       progress = p;
       width = stage!.clientWidth;
       const expandedHeight = mobile.matches ? 720 : 760;
-      const height = 250 + (expandedHeight-250)*p;
-      stage!.style.height = height + 'px';
-      svg.setAttribute('viewBox','0 0 '+width+' '+height);
       const scale = Math.min(.68,(width-24)/350);
       const lineX = mobile.matches ? 20 : width/2;
-      const d = points.map((point,i)=>{
-        const t = i/count;
-        const x0 = width/2+(point.x-165)*scale;
-        const y0 = 112+(point.y-170)*scale;
-        const x1 = lineX;
-        const y1 = 22+(expandedHeight-74)*t;
-        return (i===0?'M':'L')+(x0+(x1-x0)*p).toFixed(2)+' '+(y0+(y1-y0)*p).toFixed(2);
-      }).join(' ');
-      line.setAttribute('d',d);
-      line.setAttribute('stroke-width',String(23*scale*(1-p)+2.5*p));
+      const cut=p*count, idx=Math.min(count-1,Math.floor(cut)), frac=cut-idx;
+      const tip={x:lerp(points[idx].x,points[idx+1].x,frac),y:lerp(points[idx].y,points[idx+1].y,frac)};
+      const angle=lerp(angles[idx],angles[idx+1],frac);
+      // The unspent part of the coil rotates as it drops, rather than flattening every loop at once.
+      const rotation=(Math.PI/2-angle)*smooth(p/.10);
+      const cos=Math.cos(rotation), sin=Math.sin(rotation);
+      const released=(expandedHeight-74)*p;
+      const shift=smooth(p/(mobile.matches ? .85 : .30));
+      let anchorX=lerp(width/2+(points[0].x-165)*scale,lineX,shift);
+      const anchorY=lerp(112+(points[0].y-170)*scale,22,smooth(p/.28));
+      const sway=18*Math.sin(Math.PI*p)*Math.sin(7*p);
+      const hangingX=(t:number)=>wave(t)*smooth(p/.12)+sway*t;
+      const attachX=hangingX(p);
+      const attachY=released+bounce*p*p;
+      const tail:ThreadPoint[]=[];
+      for(let i=Math.floor(cut)+1;i<=count;i++){
+        const dx=(points[i].x-tip.x)*scale,dy=(points[i].y-tip.y)*scale;
+        tail.push({x:attachX+dx*cos-dy*sin,y:attachY+dx*sin+dy*cos,t:i/count});
+      }
+      if(mobile.matches&&tail.length){
+        const min=Math.min(0,...tail.map(q=>q.x)),max=Math.max(0,...tail.map(q=>q.x));
+        anchorX=Math.max(10-min,Math.min(width-10-max,anchorX));
+      }
+      const thread:ThreadPoint[]=[];
+      const n=Math.max(1,Math.ceil(cut));
+      if(p>0){
+        for(let i=0;i<=n;i++){
+          const t=p*i/n;
+          thread.push({x:anchorX+hangingX(t),y:anchorY+(expandedHeight-74)*t+bounce*t*t,t});
+        }
+      }else thread.push({x:anchorX,y:anchorY,t:0});
+      tail.forEach(q=>thread.push({x:anchorX+q.x,y:anchorY+q.y,t:q.t}));
+      if(thread.length<2)return;
+      const shiftY=Math.max(0,8-Math.min(...thread.map(q=>q.y)));
+      if(shiftY)thread.forEach(q=>q.y+=shiftY);
+      const height=Math.max(250+(expandedHeight-250)*p,Math.max(...thread.map(q=>q.y))+24);
+      stage!.style.height=height+'px';
+      svg.setAttribute('viewBox','0 0 '+width+' '+height);
+      // A filled ribbon with slightly uneven edges keeps the same inked, hand-drawn thickness as the coil.
+      const left:string[]=[],right:string[]=[],radii:number[]=[];
+      for(let i=0;i<thread.length;i++){
+        const q=thread[i],a=thread[Math.max(0,i-1)],b=thread[Math.min(thread.length-1,i+1)];
+        const dx=b.x-a.x,dy=b.y-a.y,mag=Math.hypot(dx,dy)||1;
+        const radius=Math.max(4.5,scale*(10.8+1.45*Math.sin(q.t*37+.8)+.8*Math.sin(q.t*97+1.5)));
+        radii.push(radius);
+        const nx=-dy/mag*radius,ny=dx/mag*radius;
+        left.push((q.x+nx).toFixed(2)+' '+(q.y+ny).toFixed(2));
+        right.push((q.x-nx).toFixed(2)+' '+(q.y-ny).toFixed(2));
+      }
+      const first=radii[0],last=radii[radii.length-1];
+      line.setAttribute('stroke','none');line.setAttribute('fill','currentColor');
+      line.setAttribute('d','M '+left.join(' L ')+' A '+last+' '+last+' 0 0 0 '+right[right.length-1]+' L '+right.slice(0,-1).reverse().join(' L ')+' A '+first+' '+first+' 0 0 0 '+left[0]+' Z');
+      // Keep the seven markers centred on the irregular thread in its fully unrolled state.
+      dots.forEach((dot,i)=>{
+        const y=30+(expandedHeight-98)*(i+.5)/7;
+        const t=clamp((y-22)/(expandedHeight-74));
+        dot.style.left=(lineX+wave(t))+'px';
+      });
     }
     function animate(to:number){
       cancelAnimationFrame(frame);
-      const from=progress, ms=reduced.matches?0:1050, start=performance.now();
+      const from=progress, ms=reduced.matches?0:(to===1?1650:1350), start=performance.now();
       if(to===1){
         open.setAttribute('aria-expanded','true');open.hidden=true;
         timeline.hidden=false;timeline.inert=true;
@@ -111,9 +170,12 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
       }
       function tick(now:number){
         const t=ms?Math.min(1,(now-start)/ms):1;
-        const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-        draw(from+(to-from)*ease);
-        if(to===1 && t>.72)timeline.classList.add('is-visible');
+        const falling=to===1?clamp(t/.78):t;
+        const ease=smooth(falling);
+        const settling=to===1?clamp((t-.78)/.22):0;
+        const bounce=to===1 && t>.78 && t<1 ? 25*Math.sin(settling*Math.PI*3)*Math.pow(1-settling,1.8):0;
+        draw(lerp(from,to,ease),bounce);
+        if(to===1 && t>.90)timeline.classList.add('is-visible');
         if(t<1){frame=requestAnimationFrame(tick);return}
         if(to===1){timeline.classList.add('is-visible');timeline.inert=false;timeline.tabIndex=-1;timeline.focus({preventScroll:true});}
         else {timeline.hidden=true;open.hidden=false;open.focus({preventScroll:true});}
