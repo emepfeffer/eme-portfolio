@@ -12,25 +12,20 @@ const active = (path: string) => currentPath === base + path ||
   (path !== '' && currentPath.startsWith(base + path)) ||
   (path === 'funky-town/' && currentPath.startsWith(base + 'journal/'));
 ---
-<div class="liquid-menu-slot">
-  <div class="liquid-menu" data-liquid-menu>
-    <button class="liquid-menu-toggle" type="button" aria-expanded="false" aria-controls="liquid-menu-links">
-      <span>Menu</span><span class="liquid-menu-close" aria-hidden="true"></span>
-    </button>
-    <div class="liquid-menu-reveal" id="liquid-menu-links" inert>
-      <div class="liquid-menu-clip">
-        <nav class="liquid-menu-links" aria-label="Main navigation">
-          {links.map(({ label, path }) => (
-            <a href={base + path} aria-current={currentPath === base + path ? 'page' : undefined} class:list={[{ 'is-current': active(path) }]}>{label}</a>
-          ))}
-        </nav>
-      </div>
+<div class="site-nav-slot">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="site-nav-brand" href={base} aria-label="Emes Portfolio – Home">emesportfolio</a>
+    <div class="site-nav-links">
+      {links.filter(({ path }) => path !== 'contact/').map(({ label, path }) => (
+        <a href={base + path} aria-current={currentPath === base + path ? 'page' : undefined} class:list={[{ 'is-current': active(path) }]}>{label}</a>
+      ))}
     </div>
-  </div>
+    <a href={base + 'contact/'} class:list={['site-nav-contact', { 'is-current': active('contact/') }]} aria-current={currentPath === base + 'contact/' ? 'page' : undefined}>Contact</a>
+  </nav>
 </div>
 
 <style>
-  .liquid-menu-slot {
+  .site-nav-slot {
     position: sticky;
     top: 0;
     height: 66px;
@@ -38,165 +33,88 @@ const active = (path: string) => currentPath === base + path ||
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 12px 12px 0;
+    padding: 8px clamp(8px, 2.8vw, 44px) 0;
     pointer-events: none;
     box-sizing: border-box;
   }
-  .liquid-menu {
-    --liquid-ease: cubic-bezier(.25, .75, .24, 1.07);
-    position: relative;
-    width: 112px;
-    max-width: 100%;
-    border: 1px solid rgba(255,255,255,.25);
-    border-radius: 25px;
+  .site-nav-slot .site-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
     box-sizing: border-box;
-    overflow: hidden;
+    border-radius: 5px;
+    background: rgba(25, 25, 25, .65);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
     pointer-events: auto;
     color: #fff;
-    background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 46%, rgba(255,255,255,.09)), rgba(24,24,24,.64);
-    -webkit-backdrop-filter: blur(20px) saturate(155%);
-    backdrop-filter: blur(20px) saturate(155%);
-    box-shadow: inset 0 1px 2px rgba(255,255,255,.28), inset 0 -1px 1px rgba(255,255,255,.08), 0 8px 26px rgba(0,0,0,.18);
-    transition: width .56s var(--liquid-ease), border-radius .52s var(--liquid-ease), background .35s ease, box-shadow .35s ease;
+    border: 1px solid rgba(255,255,255,.07);
+    font: 400 13px/1.2 'Instrument Sans', Arial, sans-serif;
   }
-  .liquid-menu::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background: radial-gradient(ellipse at 22% 0%, rgba(255,255,255,.17), transparent 58%);
-    opacity: .7;
-    transition: opacity .32s ease;
+  .site-nav .site-nav-brand {
+    justify-self: start;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -.05em;
   }
-  .liquid-menu:hover::before { opacity: 1; }
-  .liquid-menu.is-open {
-    width: 268px;
-    border-radius: 27px;
-    box-shadow: inset 0 1px 2px rgba(255,255,255,.32), inset 0 -1px 1px rgba(255,255,255,.09), 0 18px 48px rgba(0,0,0,.28);
-  }
-  .liquid-menu .liquid-menu-toggle {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 42px;
-    padding: 0 26px;
-    margin: 0;
-    border: 0;
-    border-radius: 24px;
-    background: transparent;
-    color: #fff;
-    cursor: pointer;
-    font: 400 15px/1 'Instrument Sans', Arial, sans-serif;
-    letter-spacing: .01em;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform .24s var(--liquid-ease);
-  }
-  .liquid-menu-toggle:active { transform: scale(.94); }
-  .liquid-menu-close {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    width: 12px;
-    height: 12px;
-    opacity: 0;
-    transform: translateY(-50%) rotate(-90deg) scale(.6);
-    transition: opacity .22s ease, transform .45s var(--liquid-ease);
-  }
-  .liquid-menu-close::before, .liquid-menu-close::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 12px;
-    height: 1px;
-    background: currentColor;
-    transform: rotate(45deg);
-  }
-  .liquid-menu-close::after { transform: rotate(-45deg); }
-  .is-open .liquid-menu-close { opacity: .85; transform: translateY(-50%) rotate(0) scale(1); }
-  .liquid-menu-reveal {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    transition: grid-template-rows .54s var(--liquid-ease), opacity .24s ease, visibility 0s linear .54s;
-  }
-  .is-open .liquid-menu-reveal {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    visibility: visible;
-    transition: grid-template-rows .58s var(--liquid-ease), opacity .33s ease .07s, visibility 0s;
-  }
-  .liquid-menu-clip { min-height: 0; overflow: hidden; }
-  .liquid-menu .liquid-menu-links {
+  .site-nav .site-nav-links {
     display: flex;
-    flex-direction: column;
     flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 2px;
-    padding: 12px 14px 15px;
-    margin: 0 7px;
-    border-top: 1px solid rgba(255,255,255,.14);
-    max-height: calc(100dvh - 84px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 2.1vw, 34px);
   }
-  .liquid-menu .liquid-menu-links a {
-    display: block;
-    text-align: center;
-    padding: 8px 10px;
-    color: rgba(255,255,255,.93);
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: rgba(255,255,255,.88);
+    white-space: nowrap;
     text-decoration: none;
-    font: 400 21px/1.2 Georgia, 'Times New Roman', serif;
-    border-radius: 15px;
-    opacity: 0;
-    transform: translateY(-9px) scale(.96);
-    transition: transform .35s var(--liquid-ease), opacity .24s ease, background .22s ease, color .22s ease;
+    transition: color .22s ease, background-color .22s ease;
   }
-  .is-open .liquid-menu-links a { opacity: 1; transform: translateY(0) scale(1); }
-  .is-open .liquid-menu-links a:nth-child(2) { transition-delay: .025s, .025s, 0s, 0s; }
-  .is-open .liquid-menu-links a:nth-child(3) { transition-delay: .05s, .05s, 0s, 0s; }
-  .is-open .liquid-menu-links a:nth-child(4) { transition-delay: .075s, .075s, 0s, 0s; }
-  .is-open .liquid-menu-links a:nth-child(5) { transition-delay: .1s, .1s, 0s, 0s; }
-  .liquid-menu .liquid-menu-links a.is-current { font-style: italic; }
-  .liquid-menu .liquid-menu-links a:hover,
-  .liquid-menu .liquid-menu-links a:focus-visible {
-    background: rgba(255,255,255,.13);
+  .site-nav a:hover, .site-nav a:focus-visible {
     color: #fff;
     text-decoration: none;
   }
-  .liquid-menu-toggle:focus-visible, .liquid-menu-links a:focus-visible { outline: 1px solid #fff; outline-offset: -3px; }
+  .site-nav .site-nav-links a:hover, .site-nav .site-nav-links a.is-current {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+  .site-nav a:focus-visible { outline: 1px solid white; outline-offset: 2px; }
+  .site-nav .site-nav-contact {
+    justify-self: end;
+    min-height: 33px;
+    border: 1px solid rgba(255,255,255,.23);
+    border-radius: 100px;
+    padding: 0 14px;
+  }
+  .site-nav .site-nav-contact:hover, .site-nav .site-nav-contact.is-current {
+    background-color: rgba(255,255,255,.12);
+    color: #fff;
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .liquid-menu { background: rgba(38,38,38,.96); }
+    .site-nav-slot .site-nav { background: rgba(30,30,30,.94); }
+  }
+  @media (max-width: 650px) {
+    .site-nav-slot { padding-inline: 8px; }
+    .site-nav-slot .site-nav {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .site-nav .site-nav-brand { display: none; }
+    .site-nav .site-nav-links { gap: clamp(6px, 2.5vw, 18px); justify-content: space-evenly; }
+    .site-nav .site-nav-contact { padding: 0 9px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .liquid-menu, .liquid-menu *, .liquid-menu::before { transition: none !important; }
+    .site-nav a { transition: none; }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-liquid-menu]').forEach((menu) => {
-    const toggle = menu.querySelector<HTMLButtonElement>('.liquid-menu-toggle');
-    const reveal = menu.querySelector<HTMLElement>('.liquid-menu-reveal');
-    if (!toggle || !reveal) return;
-    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-    const setOpen = (open: boolean, returnFocus = false) => {
-      if (!open && (returnFocus || reveal.contains(document.activeElement))) toggle.focus();
-      toggle.setAttribute('aria-expanded', String(open));
-      menu.classList.toggle('is-open', open);
-      reveal.inert = !open;
-    };
-    toggle.addEventListener('click', () => setOpen(!isOpen()));
-    document.addEventListener('click', (event) => {
-      if (isOpen() && event.target instanceof Node && !menu.contains(event.target)) setOpen(false);
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) { event.preventDefault(); setOpen(false, true); }
-    });
-    reveal.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
-    window.addEventListener('pageshow', () => setOpen(false));
-  });
-</script>
