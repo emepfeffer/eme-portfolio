@@ -1,0 +1,130 @@
+---
+const milestones = [
+  { year: '2020', title: 'School graduation' },
+  { year: '2021', title: 'Bachelor’s degree' },
+  { year: '2022', title: 'Internship' },
+  { year: '2023', title: 'Creative project' },
+  { year: '2024', title: 'Professional experience' },
+  { year: '2025', title: 'Further studies' },
+  { year: '2026', title: 'Current work' },
+];
+const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95 330 41 307 33 248 C 18 184 48 109 102 65 C 153 23 211 15 241 55 C 270 94 269 153 235 198 C 201 245 156 270 108 241 C 61 213 72 154 112 117 C 143 85 184 79 205 113 C 225 147 207 189 174 205 C 142 223 111 210 113 179 C 115 147 140 133 155 150 C 165 161 156 177 147 185';
+---
+<section class="cv-section" aria-labelledby="cv-heading">
+  <h2 id="cv-heading">CV</h2>
+  <div class="cv-stage" data-cv-stage>
+    <svg class="cv-drawing" viewBox="0 0 350 350" aria-hidden="true">
+      <path data-spiral-source d={spiral} visibility="hidden" fill="none" />
+      <path class="cv-line" data-cv-line d={spiral} fill="none" stroke="currentColor" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <button class="cv-open" type="button" aria-expanded="false" aria-controls="cv-timeline">Unroll my CV</button>
+    <div class="cv-timeline" id="cv-timeline" hidden>
+      <p class="cv-note">Placeholder timeline</p>
+      <ol class="cv-milestones">
+        {milestones.map(({year,title}) => (
+          <li><div class="cv-entry"><time>{year}</time><span>{title}</span></div><i class="cv-dot" aria-hidden="true"></i></li>
+        ))}
+      </ol>
+      <button class="cv-close" type="button">Roll it back up <span aria-hidden="true">↟</span></button>
+    </div>
+    <noscript><ol>{milestones.map(({year,title}) => <li>{year} — {title}</li>)}</ol></noscript>
+  </div>
+</section>
+<style>
+  .cv-section{width:min(100%,850px);margin:clamp(35px,8vw,100px) auto;padding:0 clamp(16px,4vw,48px);color:#141414;text-align:center;scroll-margin-top:82px}
+  .cv-section h2{margin:0 0 16px;font-size:clamp(28px,4vw,42px);font-weight:500;letter-spacing:-.05em}
+  .cv-stage{height:250px;position:relative;width:100%;isolation:isolate}
+  .cv-drawing{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .cv-line{transition:opacity .2s ease}
+  .cv-open,.cv-close{color:#141414;background:transparent;border:0;cursor:pointer;font:inherit;font-size:14px;letter-spacing:.01em}
+  .cv-open{display:flex;align-items:flex-end;justify-content:center;position:absolute;inset:0;width:100%;padding:0 0 6px}
+  .cv-open:hover,.cv-close:hover{text-decoration:underline;text-underline-offset:5px}
+  .cv-stage:has(.cv-open:hover) .cv-line{opacity:.72}
+  .cv-open:focus-visible,.cv-close:focus-visible{outline:2px solid #222;outline-offset:3px;border-radius:4px}
+  .cv-timeline{position:absolute;inset:0;opacity:0;transition:opacity .25s ease;pointer-events:none}
+  .cv-timeline.is-visible{opacity:1;pointer-events:auto}
+  .cv-timeline[hidden],.cv-open[hidden]{display:none}
+  .cv-note{position:absolute;top:-13px;left:0;right:0;font-size:11px;color:#666;margin:0;text-align:center}
+  .cv-milestones{position:absolute;inset:30px 0 68px;display:grid;grid-template-rows:repeat(7,1fr);margin:0;padding:0;list-style:none}
+  .cv-milestones li{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;gap:46px}
+  .cv-entry{display:flex;flex-direction:column;gap:3px;text-align:right;line-height:1.25}
+  .cv-entry time{font-size:clamp(18px,2.4vw,25px);font-weight:600;letter-spacing:-.04em}
+  .cv-entry span{font-size:14px;font-weight:400}
+  .cv-milestones li:nth-child(even) .cv-entry{grid-column:2;text-align:left}
+  .cv-dot{position:absolute;left:50%;top:50%;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:#141414}
+  .cv-close{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);padding:12px 10px;white-space:nowrap;min-height:44px}
+  .cv-close span{margin-left:4px}
+  @media(max-width:600px){
+    .cv-note{text-align:left;left:43px}
+    .cv-milestones li{display:flex;justify-content:flex-start;padding-left:44px}
+    .cv-milestones li .cv-entry,.cv-milestones li:nth-child(even) .cv-entry{text-align:left}
+    .cv-dot{left:20px}
+    .cv-close{left:20px;transform:none;padding-left:0}
+  }
+  @media(prefers-reduced-motion:reduce){.cv-timeline,.cv-line{transition:none}}
+</style>
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-cv-stage]');
+  if(stage){
+    const svg = stage.querySelector<SVGSVGElement>('svg')!;
+    const source = stage.querySelector<SVGPathElement>('[data-spiral-source]')!;
+    const line = stage.querySelector<SVGPathElement>('[data-cv-line]')!;
+    const open = stage.querySelector<HTMLButtonElement>('.cv-open')!;
+    const close = stage.querySelector<HTMLButtonElement>('.cv-close')!;
+    const timeline = stage.querySelector<HTMLElement>('.cv-timeline')!;
+    const section = stage.closest<HTMLElement>('.cv-section')!;
+    const count = 180, length = source.getTotalLength();
+    const points = Array.from({length:count+1},(_,i)=>source.getPointAtLength(length*i/count));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = window.matchMedia('(max-width: 600px)');
+    let progress = 0, frame = 0, width = 0;
+    function draw(p:number){
+      progress = p;
+      width = stage!.clientWidth;
+      const expandedHeight = mobile.matches ? 720 : 760;
+      const height = 250 + (expandedHeight-250)*p;
+      stage!.style.height = height + 'px';
+      svg.setAttribute('viewBox','0 0 '+width+' '+height);
+      const scale = Math.min(.68,(width-24)/350);
+      const lineX = mobile.matches ? 20 : width/2;
+      const d = points.map((point,i)=>{
+        const t = i/count;
+        const x0 = width/2+(point.x-165)*scale;
+        const y0 = 112+(point.y-170)*scale;
+        const x1 = lineX;
+        const y1 = 22+(expandedHeight-74)*t;
+        return (i===0?'M':'L')+(x0+(x1-x0)*p).toFixed(2)+' '+(y0+(y1-y0)*p).toFixed(2);
+      }).join(' ');
+      line.setAttribute('d',d);
+      line.setAttribute('stroke-width',String(23*scale*(1-p)+2.5*p));
+    }
+    function animate(to:number){
+      cancelAnimationFrame(frame);
+      const from=progress, ms=reduced.matches?0:1050, start=performance.now();
+      if(to===1){
+        open.setAttribute('aria-expanded','true');open.hidden=true;
+        timeline.hidden=false;timeline.inert=true;
+      }else{
+        timeline.classList.remove('is-visible');timeline.inert=true;
+        open.setAttribute('aria-expanded','false');
+        section.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});
+      }
+      function tick(now:number){
+        const t=ms?Math.min(1,(now-start)/ms):1;
+        const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+        draw(from+(to-from)*ease);
+        if(to===1 && t>.72)timeline.classList.add('is-visible');
+        if(t<1){frame=requestAnimationFrame(tick);return}
+        if(to===1){timeline.classList.add('is-visible');timeline.inert=false;timeline.tabIndex=-1;timeline.focus({preventScroll:true});}
+        else {timeline.hidden=true;open.hidden=false;open.focus({preventScroll:true});}
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    draw(0);
+    open.addEventListener('click',()=>animate(1));
+    close.addEventListener('click',()=>animate(0));
+    const resize=new ResizeObserver(()=>{if(stage!.clientWidth!==width)draw(progress)});
+    resize.observe(stage);
+    mobile.addEventListener('change',()=>draw(progress));
+  }
+</script>
