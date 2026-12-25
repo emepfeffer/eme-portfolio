@@ -33,8 +33,10 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
 <style>
   .cv-section{width:min(100%,850px);margin:clamp(35px,8vw,100px) auto;padding:0 clamp(16px,4vw,48px);color:#141414;text-align:center;scroll-margin-top:82px}
   .cv-section h2{margin:0 0 16px;font-size:clamp(28px,4vw,42px);font-weight:500;letter-spacing:-.05em}
-  .cv-stage{height:250px;position:relative;width:100%;isolation:isolate}
-  .cv-drawing{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .cv-stage{--cv-expanded-height:760px;height:250px;position:relative;width:100%;isolation:isolate;overflow-anchor:none;transition:height 1500ms cubic-bezier(.42,0,.36,1)}
+  .cv-stage.is-open{height:var(--cv-expanded-height);transition-duration:1450ms}
+  @media(max-width:600px){.cv-stage{--cv-expanded-height:720px}}
+  .cv-drawing{position:absolute;top:0;left:0;width:100%;height:var(--cv-expanded-height);overflow:visible;pointer-events:none}
   .cv-line{transition:opacity .2s ease}
   .cv-open,.cv-close{color:#141414;background:transparent;border:0;cursor:pointer;font:inherit;font-size:14px;letter-spacing:.01em}
   .cv-open{display:flex;align-items:flex-end;justify-content:center;position:absolute;inset:0;width:100%;padding:0 0 6px}
@@ -61,7 +63,7 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
     .cv-dot{left:20px}
     .cv-close{left:20px;transform:none;padding-left:0}
   }
-  @media(prefers-reduced-motion:reduce){.cv-timeline,.cv-line{transition:none}}
+  @media(prefers-reduced-motion:reduce){.cv-timeline,.cv-line,.cv-stage{transition:none}}
 </style>
 <script>
   const stage = document.querySelector<HTMLElement>('[data-cv-stage]');
@@ -73,7 +75,7 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
     const close = stage.querySelector<HTMLButtonElement>('.cv-close')!;
     const timeline = stage.querySelector<HTMLElement>('.cv-timeline')!;
     const section = stage.closest<HTMLElement>('.cv-section')!;
-    const count = 240, length = source.getTotalLength();
+    const count = 180, length = source.getTotalLength();
     const points = Array.from({length:count+1},(_,i)=>source.getPointAtLength(length*i/count));
     // Unwrap tangent angles so the remaining coil can rotate continuously as the thread feeds out.
     const angles:number[]=[];
@@ -86,16 +88,16 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
     const dots=Array.from(stage.querySelectorAll<HTMLElement>('.cv-dot'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = window.matchMedia('(max-width: 600px)');
-    let progress = 0, frame = 0, width = 0;
+    let progress = 0, frame = 0, width = 0, expandedHeight = 760;
+    line.setAttribute('stroke','none');line.setAttribute('fill','currentColor');
     const clamp=(v:number)=>Math.max(0,Math.min(1,v));
     const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t)};
+    const smoother=(v:number)=>{const t=clamp(v);return t*t*t*(t*(t*6-15)+10)};
     const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
     const wave=(t:number)=>6*Math.sin(t*Math.PI*3.2)+2.2*(Math.sin(t*Math.PI*6.2+.65)-Math.sin(.65));
     type ThreadPoint={x:number;y:number;t:number};
     function draw(p:number,bounce=0){
       progress = p;
-      width = stage!.clientWidth;
-      const expandedHeight = mobile.matches ? 720 : 760;
       const scale = Math.min(.68,(width-24)/350);
       const lineX = mobile.matches ? 20 : width/2;
       const cut=p*count, idx=Math.min(count-1,Math.floor(cut)), frac=cut-idx;
@@ -108,7 +110,7 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
       const shift=smooth(p/(mobile.matches ? .85 : .30));
       let anchorX=lerp(width/2+(points[0].x-165)*scale,lineX,shift);
       const anchorY=lerp(112+(points[0].y-170)*scale,22,smooth(p/.28));
-      const sway=18*Math.sin(Math.PI*p)*Math.sin(7*p);
+      const sway=12*Math.sin(Math.PI*p)*Math.sin(5.5*p);
       const hangingX=(t:number)=>wave(t)*smooth(p/.12)+sway*t;
       const attachX=hangingX(p);
       const attachY=released+bounce*p*p;
@@ -121,21 +123,15 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
         const min=Math.min(0,...tail.map(q=>q.x)),max=Math.max(0,...tail.map(q=>q.x));
         anchorX=Math.max(10-min,Math.min(width-10-max,anchorX));
       }
-      const thread:ThreadPoint[]=[];
-      const n=Math.max(1,Math.ceil(cut));
-      if(p>0){
-        for(let i=0;i<=n;i++){
-          const t=p*i/n;
-          thread.push({x:anchorX+hangingX(t),y:anchorY+(expandedHeight-74)*t+bounce*t*t,t});
-        }
-      }else thread.push({x:anchorX,y:anchorY,t:0});
-      tail.forEach(q=>thread.push({x:anchorX+q.x,y:anchorY+q.y,t:q.t}));
-      if(thread.length<2)return;
+      // Keep exactly the same sampling points throughout the animation; no points are added or removed.
+      const thread:ThreadPoint[]=points.map((q,i)=>{
+        const t=i/count;
+        if(t<=p) return {x:anchorX+hangingX(t),y:anchorY+(expandedHeight-74)*t+bounce*t*t,t};
+        const dx=(q.x-tip.x)*scale,dy=(q.y-tip.y)*scale;
+        return {x:anchorX+attachX+dx*cos-dy*sin,y:anchorY+attachY+dx*sin+dy*cos,t};
+      });
       const shiftY=Math.max(0,8-Math.min(...thread.map(q=>q.y)));
       if(shiftY)thread.forEach(q=>q.y+=shiftY);
-      const height=Math.max(250+(expandedHeight-250)*p,Math.max(...thread.map(q=>q.y))+24);
-      stage!.style.height=height+'px';
-      svg.setAttribute('viewBox','0 0 '+width+' '+height);
       // A filled ribbon with slightly uneven edges keeps the same inked, hand-drawn thickness as the coil.
       const left:string[]=[],right:string[]=[],radii:number[]=[];
       for(let i=0;i<thread.length;i++){
@@ -148,18 +144,24 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
         right.push((q.x-nx).toFixed(2)+' '+(q.y-ny).toFixed(2));
       }
       const first=radii[0],last=radii[radii.length-1];
-      line.setAttribute('stroke','none');line.setAttribute('fill','currentColor');
       line.setAttribute('d','M '+left.join(' L ')+' A '+last+' '+last+' 0 0 0 '+right[right.length-1]+' L '+right.slice(0,-1).reverse().join(' L ')+' A '+first+' '+first+' 0 0 0 '+left[0]+' Z');
-      // Keep the seven markers centred on the irregular thread in its fully unrolled state.
+
+    }
+    function configure(){
+      width=stage!.clientWidth;
+      expandedHeight=mobile.matches?720:760;
+      svg.setAttribute('viewBox','0 0 '+width+' '+expandedHeight);
+      const lineX=mobile.matches?20:width/2;
       dots.forEach((dot,i)=>{
         const y=30+(expandedHeight-98)*(i+.5)/7;
-        const t=clamp((y-22)/(expandedHeight-74));
-        dot.style.left=(lineX+wave(t))+'px';
+        dot.style.left=(lineX+wave(clamp((y-22)/(expandedHeight-74))))+'px';
       });
+      draw(progress);
     }
     function animate(to:number){
       cancelAnimationFrame(frame);
-      const from=progress, ms=reduced.matches?0:(to===1?1650:1350), start=performance.now();
+      const from=progress, ms=reduced.matches?0:(to===1?1850:1500), start=performance.now();
+      stage!.classList.toggle('is-open',to===1);
       if(to===1){
         open.setAttribute('aria-expanded','true');open.hidden=true;
         timeline.hidden=false;timeline.inert=true;
@@ -170,10 +172,10 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
       }
       function tick(now:number){
         const t=ms?Math.min(1,(now-start)/ms):1;
-        const falling=to===1?clamp(t/.78):t;
-        const ease=smooth(falling);
-        const settling=to===1?clamp((t-.78)/.22):0;
-        const bounce=to===1 && t>.78 && t<1 ? 25*Math.sin(settling*Math.PI*3)*Math.pow(1-settling,1.8):0;
+        const falling=to===1?clamp(t/.80):t;
+        const ease=smoother(falling);
+        const settling=to===1?clamp((t-.80)/.20):0;
+        const bounce=to===1 && t>.80 && t<1 ? 24*Math.sin(settling*Math.PI*2.7)*Math.sin(settling*Math.PI)*(1-settling):0;
         draw(lerp(from,to,ease),bounce);
         if(to===1 && t>.90)timeline.classList.add('is-visible');
         if(t<1){frame=requestAnimationFrame(tick);return}
@@ -182,11 +184,11 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
       }
       frame=requestAnimationFrame(tick);
     }
-    draw(0);
+    configure();
     open.addEventListener('click',()=>animate(1));
     close.addEventListener('click',()=>animate(0));
-    const resize=new ResizeObserver(()=>{if(stage!.clientWidth!==width)draw(progress)});
+    const resize=new ResizeObserver(()=>{if(stage!.clientWidth!==width)configure()});
     resize.observe(stage);
-    mobile.addEventListener('change',()=>draw(progress));
+    mobile.addEventListener('change',configure);
   }
 </script>
