@@ -2,6 +2,7 @@
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 const type = base + 'images/type/';
+const light = currentPath === base + 'about/' || currentPath.startsWith(base + 'about/');
 const links = [
   { label: 'Home', path: '', image: 'home' },
   { label: 'Work', path: 'work/', image: 'work' },
@@ -14,7 +15,7 @@ const active = (path: string) => currentPath === base + path ||
   (path === 'funky-town/' && currentPath.startsWith(base + 'journal/'));
 ---
 <div class="site-nav-slot">
-  <nav class="site-nav" aria-label="Main navigation">
+  <nav class:list={['site-nav', { 'is-light': light }]} aria-label="Main navigation">
     <a class="site-nav-brand" href={base} aria-label="Emes Portfolio – Home"><img src={type + "emesportfolio-white.png"} alt="" width="2204" height="292" /></a>
     <div class="site-nav-links">
       {links.filter(({ path }) => path !== 'contact/').map(({ label, path, image }) => (
@@ -127,5 +128,19 @@ const active = (path: string) => currentPath === base + path ||
   }
   @media (prefers-reduced-motion: reduce) {
     .site-nav a { transition: none; }
+  }
+  .site-nav-slot .site-nav.is-light {
+    background: rgba(235,235,235,.68);
+    color: #141414;
+    border-bottom-color: rgba(0,0,0,.06);
+  }
+  .site-nav.is-light a, .site-nav.is-light a:hover, .site-nav.is-light a:focus-visible { color: #141414; }
+  .site-nav.is-light a img { filter: brightness(0); }
+  .site-nav.is-light .site-nav-links a::after { background: #141414; }
+  .site-nav.is-light a:focus-visible { outline-color: #141414; }
+  .site-nav.is-light .site-nav-contact { border-color: rgba(0,0,0,.2); }
+  .site-nav.is-light .site-nav-contact:hover, .site-nav.is-light .site-nav-contact.is-current { background-color: rgba(0,0,0,.08); color: #141414; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-nav-slot .site-nav.is-light { background: rgba(235,235,235,.97); }
   }
 </style>
