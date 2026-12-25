@@ -77,14 +77,6 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
     const section = stage.closest<HTMLElement>('.cv-section')!;
     const count = 180, length = source.getTotalLength();
     const points = Array.from({length:count+1},(_,i)=>source.getPointAtLength(length*i/count));
-    // Unwrap tangent angles so the remaining coil can rotate continuously as the thread feeds out.
-    const angles:number[]=[];
-    points.forEach((point,i)=>{
-      const a=points[Math.max(0,i-1)], b=points[Math.min(count,i+1)];
-      let angle=Math.atan2(b.y-a.y,b.x-a.x);
-      if(i){while(angle-angles[i-1]>Math.PI)angle-=2*Math.PI;while(angle-angles[i-1]<-Math.PI)angle+=2*Math.PI;}
-      angles.push(angle);
-    });
     const dots=Array.from(stage.querySelectorAll<HTMLElement>('.cv-dot'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = window.matchMedia('(max-width: 600px)');
@@ -100,38 +92,20 @@ const spiral = 'M 299 46 C 287 72 308 108 293 157 C 280 230 238 295 165 313 C 95
       progress = p;
       const scale = Math.min(.68,(width-24)/350);
       const lineX = mobile.matches ? 20 : width/2;
-      const cut=p*count, idx=Math.min(count-1,Math.floor(cut)), frac=cut-idx;
-      const tip={x:lerp(points[idx].x,points[idx+1].x,frac),y:lerp(points[idx].y,points[idx+1].y,frac)};
-      const angle=lerp(angles[idx],angles[idx+1],frac);
-      // The unspent part of the coil rotates as it drops, rather than flattening every loop at once.
-      const rotation=(Math.PI/2-angle)*smooth(p/.10);
-      const cos=Math.cos(rotation), sin=Math.sin(rotation);
-      const released=(expandedHeight-74)*p;
-      const shift=smooth(p/(mobile.matches ? .85 : .30));
-      let anchorX=lerp(width/2+(points[0].x-165)*scale,lineX,shift);
-      const anchorY=lerp(112+(points[0].y-170)*scale,22,smooth(p/.28));
-      const sway=12*Math.sin(Math.PI*p)*Math.sin(5.5*p);
-      const hangingX=(t:number)=>wave(t)*smooth(p/.12)+sway*t;
-      const attachX=hangingX(p);
-      const attachY=released+bounce*p*p;
-      const tail:ThreadPoint[]=[];
-      for(let i=Math.floor(cut)+1;i<=count;i++){
-        const dx=(points[i].x-tip.x)*scale,dy=(points[i].y-tip.y)*scale;
-        tail.push({x:attachX+dx*cos-dy*sin,y:attachY+dx*sin+dy*cos,t:i/count});
-      }
-      if(mobile.matches&&tail.length){
-        const min=Math.min(0,...tail.map(q=>q.x)),max=Math.max(0,...tail.map(q=>q.x));
-        anchorX=Math.max(10-min,Math.min(width-10-max,anchorX));
-      }
-      // Keep exactly the same sampling points throughout the animation; no points are added or removed.
+      // The tip drops first, then the rest of the loose thread follows. Nothing spins or winds around itself.
       const thread:ThreadPoint[]=points.map((q,i)=>{
         const t=i/count;
-        if(t<=p) return {x:anchorX+hangingX(t),y:anchorY+(expandedHeight-74)*t+bounce*t*t,t};
-        const dx=(q.x-tip.x)*scale,dy=(q.y-tip.y)*scale;
-        return {x:anchorX+attachX+dx*cos-dy*sin,y:anchorY+attachY+dx*sin+dy*cos,t};
+        const x0=width/2+(q.x-165)*scale;
+        const y0=112+(q.y-170)*scale;
+        // A little phase delay along the thread makes its lower end pull the other loops down.
+        const delay=.17*(1-t);
+        const fall=smooth((p-delay)/(1-delay));
+        const loosen=smooth((p-.10*(1-t))/(1-.10*(1-t)));
+        const sway=13*Math.sin(Math.PI*p)*Math.sin(t*Math.PI*2.7+.3)*t;
+        const x1=lineX+wave(t);
+        const y1=22+(expandedHeight-74)*t;
+        return {x:lerp(x0,x1,loosen)+sway,y:lerp(y0,y1,fall)+bounce*t*t,t};
       });
-      const shiftY=Math.max(0,8-Math.min(...thread.map(q=>q.y)));
-      if(shiftY)thread.forEach(q=>q.y+=shiftY);
       // A filled ribbon with slightly uneven edges keeps the same inked, hand-drawn thickness as the coil.
       const left:string[]=[],right:string[]=[],radii:number[]=[];
       for(let i=0;i<thread.length;i++){
