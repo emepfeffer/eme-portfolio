@@ -1,12 +1,13 @@
 ---
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
+const type = base + 'images/type/';
 const links = [
-  { label: 'Home', path: '' },
-  { label: 'Work', path: 'work/' },
-  { label: 'About me', path: 'about/' },
-  { label: 'Journal', path: 'funky-town/' },
-  { label: 'Contact', path: 'contact/' },
+  { label: 'Home', path: '', image: 'home' },
+  { label: 'Work', path: 'work/', image: 'work' },
+  { label: 'About me', path: 'about/', image: 'about' },
+  { label: 'Journal', path: 'funky-town/', image: 'journal' },
+  { label: 'Contact', path: 'contact/', image: 'contact' },
 ];
 const active = (path: string) => currentPath === base + path ||
   (path !== '' && currentPath.startsWith(base + path)) ||
@@ -14,13 +15,13 @@ const active = (path: string) => currentPath === base + path ||
 ---
 <div class="site-nav-slot">
   <nav class="site-nav" aria-label="Main navigation">
-    <a class="site-nav-brand" href={base} aria-label="Emes Portfolio – Home">emesportfolio</a>
+    <a class="site-nav-brand" href={base} aria-label="Emes Portfolio – Home"><img src={type + "emesportfolio-white.png"} alt="" width="2204" height="292" /></a>
     <div class="site-nav-links">
-      {links.filter(({ path }) => path !== 'contact/').map(({ label, path }) => (
-        <a href={base + path} aria-current={currentPath === base + path ? 'page' : undefined} class:list={[{ 'is-current': active(path) }]}>{label}</a>
+      {links.filter(({ path }) => path !== 'contact/').map(({ label, path, image }) => (
+        <a href={base + path} aria-current={currentPath === base + path ? 'page' : undefined} class:list={[{ 'is-current': active(path) }]}><img src={type + image + "-white.png"} alt={label} /></a>
       ))}
     </div>
-    <a href={base + 'contact/'} class:list={['site-nav-contact', { 'is-current': active('contact/') }]} aria-current={currentPath === base + 'contact/' ? 'page' : undefined}>Contact</a>
+    <a href={base + 'contact/'} class:list={['site-nav-contact', { 'is-current': active('contact/') }]} aria-current={currentPath === base + 'contact/' ? 'page' : undefined}><img src={type + "contact-white.png"} alt="Contact" /></a>
   </nav>
 </div>
 
@@ -82,11 +83,19 @@ const active = (path: string) => currentPath === base + path ||
     color: #fff;
     text-decoration: none;
   }
-  .site-nav .site-nav-links a:hover, .site-nav .site-nav-links a.is-current {
-    color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 5px;
-    text-decoration-thickness: 1px;
+  .site-nav .site-nav-links a { position: relative; }
+  .site-nav .site-nav-links a::after {
+    content: ''; position: absolute; bottom: 4px; left: 15%; right: 15%;
+    height: 1px; background: white; opacity: 0; transition: opacity .2s ease;
+  }
+  .site-nav .site-nav-links a:hover::after, .site-nav .site-nav-links a.is-current::after { opacity: .8; }
+  .site-nav a img { display: block; width: auto; height: 19px; max-width: 100%; object-fit: contain; opacity: .88; transition: opacity .2s ease; }
+  .site-nav a:hover img, .site-nav a.is-current img, .site-nav a:focus-visible img { opacity: 1; }
+  .site-nav .site-nav-brand img { width: clamp(95px, 12vw, 165px); height: auto; }
+  .site-nav .site-nav-contact img { height: 17px; }
+  @media (max-width: 850px) and (min-width: 651px) {
+    .site-nav a img { height: 16px; }
+    .site-nav .site-nav-brand img { height: auto; }
   }
   .site-nav a:focus-visible { outline: 1px solid white; outline-offset: 2px; }
   .site-nav .site-nav-contact {
@@ -112,7 +121,9 @@ const active = (path: string) => currentPath === base + path ||
     }
     .site-nav .site-nav-brand { display: none; }
     .site-nav .site-nav-links { gap: clamp(6px, 2.5vw, 18px); justify-content: space-evenly; }
-    .site-nav .site-nav-contact { padding: 0 9px; }
+    .site-nav a img { height: clamp(13px, 3.2vw, 17px); }
+    .site-nav .site-nav-contact img { height: clamp(12px, 3vw, 16px); }
+    .site-nav .site-nav-contact { padding: 0 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .site-nav a { transition: none; }
