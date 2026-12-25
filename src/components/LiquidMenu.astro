@@ -1,5 +1,4 @@
 ---
-import '../styles/grain-glass.css';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 const links = [
@@ -14,7 +13,7 @@ const active = (path: string) => currentPath === base + path ||
   (path === 'funky-town/' && currentPath.startsWith(base + 'journal/'));
 ---
 <div class="liquid-menu-slot">
-  <div class="liquid-menu grain-glass" data-liquid-menu>
+  <div class="liquid-menu" data-liquid-menu>
     <button class="liquid-menu-toggle" type="button" aria-expanded="false" aria-controls="liquid-menu-links">
       <span>Menu</span><span class="liquid-menu-close" aria-hidden="true"></span>
     </button>
@@ -48,14 +47,17 @@ const active = (path: string) => currentPath === base + path ||
     position: relative;
     width: 112px;
     max-width: 100%;
-    border: 1px solid rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.25);
     border-radius: 25px;
     box-sizing: border-box;
     overflow: hidden;
     pointer-events: auto;
     color: #fff;
-    box-shadow: inset 0 1px 3px rgba(255,255,255,.06), 0 7px 22px rgba(0,0,0,.15);
-    transition: width .56s var(--liquid-ease), border-radius .52s var(--liquid-ease), background-color .35s ease, box-shadow .35s ease;
+    background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 46%, rgba(255,255,255,.09)), rgba(24,24,24,.64);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    backdrop-filter: blur(20px) saturate(155%);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.28), inset 0 -1px 1px rgba(255,255,255,.08), 0 8px 26px rgba(0,0,0,.18);
+    transition: width .56s var(--liquid-ease), border-radius .52s var(--liquid-ease), background .35s ease, box-shadow .35s ease;
   }
   .liquid-menu::before {
     content: '';
@@ -63,7 +65,7 @@ const active = (path: string) => currentPath === base + path ||
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: radial-gradient(ellipse at 22% 0%, rgba(255,255,255,.075), transparent 66%);
+    background: radial-gradient(ellipse at 22% 0%, rgba(255,255,255,.17), transparent 58%);
     opacity: .7;
     transition: opacity .32s ease;
   }
@@ -71,7 +73,7 @@ const active = (path: string) => currentPath === base + path ||
   .liquid-menu.is-open {
     width: 268px;
     border-radius: 27px;
-    box-shadow: inset 0 1px 3px rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.19);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.32), inset 0 -1px 1px rgba(255,255,255,.09), 0 18px 48px rgba(0,0,0,.28);
   }
   .liquid-menu .liquid-menu-toggle {
     position: relative;
@@ -136,7 +138,7 @@ const active = (path: string) => currentPath === base + path ||
     gap: 2px;
     padding: 12px 14px 15px;
     margin: 0 7px;
-    border-top: 1px solid rgba(255,255,255,.055);
+    border-top: 1px solid rgba(255,255,255,.14);
     max-height: calc(100dvh - 84px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -167,6 +169,9 @@ const active = (path: string) => currentPath === base + path ||
     text-decoration: none;
   }
   .liquid-menu-toggle:focus-visible, .liquid-menu-links a:focus-visible { outline: 1px solid #fff; outline-offset: -3px; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-menu { background: rgba(38,38,38,.96); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .liquid-menu, .liquid-menu *, .liquid-menu::before { transition: none !important; }
   }
