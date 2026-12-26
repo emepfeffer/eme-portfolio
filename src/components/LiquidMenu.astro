@@ -2,7 +2,7 @@
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 const type = base + 'images/type/';
-const light = currentPath === base + 'about/' || currentPath.startsWith(base + 'about/');
+const light = currentPath.startsWith(base + 'about/') || currentPath.startsWith(base + 'journal/');
 const links = [
   { label: 'Home', path: '' },
   { label: 'Work', path: 'work/' },
@@ -27,6 +27,7 @@ const active = (path: string) => currentPath === base + path ||
 </div>
 
 <style>
+  @import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap");
   .site-nav-slot {
     position: sticky;
     top: 0;
@@ -49,13 +50,14 @@ const active = (path: string) => currentPath === base + path ||
     padding: 0 clamp(16px, 4vw, 60px);
     box-sizing: border-box;
     border-radius: 0;
-    background: rgba(25, 25, 25, .65);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
+    background: linear-gradient(180deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.025) 38%, rgba(0,0,0,.07) 100%), rgba(15,15,15,.47);
+    -webkit-backdrop-filter: blur(18px) saturate(175%);
+    backdrop-filter: blur(18px) saturate(175%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(255,255,255,.08), 0 4px 18px rgba(0,0,0,.06);
     pointer-events: auto;
     color: #fff;
     border: 0;
-    border-bottom: 1px solid rgba(255,255,255,.07);
+    border-bottom: 1px solid rgba(255,255,255,.045);
     font: 400 14px/1.2 'Instrument Sans', Arial, sans-serif;
   }
   .site-nav .site-nav-brand {
@@ -75,7 +77,8 @@ const active = (path: string) => currentPath === base + path ||
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: rgba(255,255,255,.88);
+    color: rgba(255,255,255,.96);
+    text-shadow: 0 1px 5px rgba(0,0,0,.35);
     white-space: nowrap;
     text-decoration: none;
     transition: color .22s ease, background-color .22s ease;
@@ -127,11 +130,12 @@ const active = (path: string) => currentPath === base + path ||
     .site-nav a { transition: none; }
   }
   .site-nav-slot .site-nav.is-light {
-    background: rgba(235,235,235,.68);
+    background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,.12) 44%, rgba(255,255,255,.03) 100%), rgba(235,235,235,.48);
     color: #141414;
-    border-bottom-color: rgba(0,0,0,.06);
+    border-bottom-color: rgba(0,0,0,.04);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.56), inset 0 -1px 0 rgba(255,255,255,.38), 0 4px 18px rgba(0,0,0,.035);
   }
-  .site-nav.is-light a, .site-nav.is-light a:hover, .site-nav.is-light a:focus-visible { color: #141414; }
+  .site-nav.is-light a, .site-nav.is-light a:hover, .site-nav.is-light a:focus-visible { color: #141414; text-shadow: 0 1px 4px rgba(255,255,255,.3); }
   .site-nav.is-light a img { filter: brightness(0); }
   .site-nav.is-light .site-nav-links a::after { background: #141414; }
   .site-nav.is-light a:focus-visible { outline-color: #141414; }
