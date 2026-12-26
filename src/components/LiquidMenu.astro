@@ -71,7 +71,7 @@ const active = (path: string) => currentPath === base + path ||
     flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    gap: clamp(16px, 2.1vw, 34px);
+    gap: clamp(4px, .75vw, 12px);
   }
   .site-nav a {
     display: inline-flex;
@@ -87,12 +87,17 @@ const active = (path: string) => currentPath === base + path ||
     color: #fff;
     text-decoration: none;
   }
-  .site-nav .site-nav-links a { position: relative; }
-  .site-nav .site-nav-links a::after {
-    content: ''; position: absolute; bottom: 4px; left: 15%; right: 15%;
-    height: 1px; background: white; opacity: 0; transition: opacity .2s ease;
+  .site-nav .site-nav-links a {
+    min-height: 33px;
+    padding: 0 12px;
+    border-radius: 100px;
   }
-  .site-nav .site-nav-links a:hover::after, .site-nav .site-nav-links a.is-current::after { opacity: .8; }
+  .site-nav .site-nav-links a:hover,
+  .site-nav .site-nav-links a:focus-visible,
+  .site-nav .site-nav-links a.is-current {
+    background-color: rgba(255,255,255,.12);
+    color: #fff;
+  }
   .site-nav a img { display: block; width: auto; height: 19px; max-width: 100%; object-fit: contain; opacity: .88; transition: opacity .2s ease; }
   .site-nav a:hover img, .site-nav a.is-current img, .site-nav a:focus-visible img { opacity: 1; }
   .site-nav .site-nav-brand img { width: clamp(95px, 12vw, 165px); height: auto; }
@@ -123,7 +128,8 @@ const active = (path: string) => currentPath === base + path ||
       font-size: 12px;
     }
     .site-nav .site-nav-brand { display: none; }
-    .site-nav .site-nav-links { gap: clamp(6px, 2.5vw, 18px); justify-content: space-evenly; }
+    .site-nav .site-nav-links { gap: 2px; justify-content: space-evenly; }
+    .site-nav .site-nav-links a { padding: 0 7px; }
     .site-nav .site-nav-contact { padding: 0 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -137,7 +143,9 @@ const active = (path: string) => currentPath === base + path ||
   }
   .site-nav.is-light a, .site-nav.is-light a:hover, .site-nav.is-light a:focus-visible { color: #141414; text-shadow: 0 1px 4px rgba(255,255,255,.3); }
   .site-nav.is-light a img { filter: brightness(0); }
-  .site-nav.is-light .site-nav-links a::after { background: #141414; }
+  .site-nav.is-light .site-nav-links a:hover,
+  .site-nav.is-light .site-nav-links a:focus-visible,
+  .site-nav.is-light .site-nav-links a.is-current { background-color: rgba(0,0,0,.08); color: #141414; }
   .site-nav.is-light a:focus-visible { outline-color: #141414; }
   .site-nav.is-light .site-nav-contact { border-color: rgba(0,0,0,.2); }
   .site-nav.is-light .site-nav-contact:hover, .site-nav.is-light .site-nav-contact.is-current { background-color: rgba(0,0,0,.08); color: #141414; }
