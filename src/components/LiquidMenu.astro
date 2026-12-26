@@ -24,6 +24,14 @@ const active = (path: string) => currentPath === base + path ||
     </div>
     <a href={base + 'contact/'} class:list={['site-nav-contact', { 'is-current': active('contact/') }]} aria-current={currentPath === base + 'contact/' ? 'page' : undefined}>Contact</a>
   </nav>
+  <details class:list={['mobile-menu', { 'is-light': light }]} data-mobile-menu>
+    <summary><span class="menu-closed-label">Menu</span><span class="menu-open-label">Close</span></summary>
+    <nav class="mobile-menu-links" aria-label="Mobile navigation">
+      {links.map(({ label, path }) => (
+        <a href={base + path} aria-current={currentPath === base + path ? 'page' : undefined} class:list={[{ 'is-current': active(path) }]}>{label}</a>
+      ))}
+    </nav>
+  </details>
 </div>
 
 <style>
@@ -152,4 +160,39 @@ const active = (path: string) => currentPath === base + path ||
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .site-nav-slot .site-nav.is-light { background: rgba(235,235,235,.97); }
   }
+
+  .mobile-menu { display: none; }
+  @media (max-width: 650px) {
+    .site-nav-slot { align-items: flex-start; justify-content: center; padding-top: 8px; }
+    .site-nav-slot .site-nav { display: none; }
+    .mobile-menu { display: block; position: relative; pointer-events: auto; font: 400 14px/1.3 'Instrument Sans', Arial, sans-serif; color: #fff; }
+    .mobile-menu summary, .mobile-menu-links {
+      background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.025)), rgba(65,65,65,.56);
+      -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.21), inset 0 -1px 0 rgba(255,255,255,.09), 0 6px 24px rgba(0,0,0,.12);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 14px;
+    }
+    .mobile-menu summary { list-style: none; cursor: pointer; min-width: 106px; height: 46px; display: grid; place-items: center; padding: 0 24px; box-sizing: border-box; }
+    .mobile-menu summary::-webkit-details-marker { display:none; }
+    .mobile-menu .menu-open-label, .mobile-menu[open] .menu-closed-label { display:none; }
+    .mobile-menu[open] .menu-open-label { display:inline; }
+    .mobile-menu-links { position:absolute; top:calc(100% + 6px); left:50%; width:min(84vw,306px); transform:translateX(-50%); box-sizing:border-box; padding:12px; display:flex; flex-direction:column; align-items:stretch; gap:4px; background-color:rgba(48,48,48,.76); transform-origin:top center; }
+    .mobile-menu:not([open]) .mobile-menu-links { display:none; }
+    .mobile-menu[open] .mobile-menu-links { animation:mobile-glass-open .32s cubic-bezier(.2,.8,.2,1) both; }
+    .mobile-menu-links a { display:block; text-align:center; text-decoration:none; padding:13px 15px; border-radius:999px; font-size:17px; color:inherit; }
+    .mobile-menu-links a:hover, .mobile-menu-links a:focus-visible, .mobile-menu-links a.is-current { background:rgba(255,255,255,.14); text-decoration:none; }
+    .mobile-menu.is-light { color:#141414; }
+    .mobile-menu.is-light summary, .mobile-menu.is-light .mobile-menu-links { background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.14)),rgba(210,210,210,.62); border-color:rgba(255,255,255,.15); }
+    .mobile-menu.is-light .mobile-menu-links { background-color:rgba(230,230,230,.86); }
+    .mobile-menu.is-light .mobile-menu-links a:hover, .mobile-menu.is-light .mobile-menu-links a:focus-visible, .mobile-menu.is-light .mobile-menu-links a.is-current { background:rgba(0,0,0,.09); }
+    .mobile-menu summary:focus-visible, .mobile-menu-links a:focus-visible { outline:1px solid currentColor; outline-offset:3px; }
+    @keyframes mobile-glass-open { from { opacity:0; transform:translateX(-50%) translateY(-4px) scale(.93,.8); } to { opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+    @media(prefers-reduced-motion:reduce) { .mobile-menu[open] .mobile-menu-links { animation:none; } }
+  }
 </style>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+  document.addEventListener('pointerdown', (event) => { if(menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false; });
+  document.addEventListener('keydown', (event) => { if(event.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { menu.open = false; }));
+</script>
