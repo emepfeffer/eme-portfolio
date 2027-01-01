@@ -61,11 +61,11 @@ const active = (path: string) => currentPath === base + path ||
     background: linear-gradient(180deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.015) 38%, rgba(0,0,0,.045) 100%), rgba(15,15,15,.31);
     -webkit-backdrop-filter: blur(14px) saturate(175%);
     backdrop-filter: blur(14px) saturate(175%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -1px 0 rgba(255,255,255,.08), 0 4px 18px rgba(0,0,0,.06);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 4px 18px rgba(0,0,0,.06);
     pointer-events: auto;
     color: #fff;
     border: 0;
-    border-bottom: 1px solid rgba(255,255,255,.045);
+    border-bottom: 0;
     font: 400 14px/1.2 'Instrument Sans', Arial, sans-serif;
   }
   .site-nav .site-nav-brand {
@@ -146,8 +146,7 @@ const active = (path: string) => currentPath === base + path ||
   .site-nav-slot .site-nav.is-light {
     background: linear-gradient(180deg, rgba(255,255,255,.29), rgba(255,255,255,.08) 44%, rgba(255,255,255,.02) 100%), rgba(235,235,235,.32);
     color: #141414;
-    border-bottom-color: rgba(0,0,0,.04);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.56), inset 0 -1px 0 rgba(255,255,255,.38), 0 4px 18px rgba(0,0,0,.035);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.56), 0 4px 18px rgba(0,0,0,.035);
   }
   .site-nav.is-light a, .site-nav.is-light a:hover, .site-nav.is-light a:focus-visible { color: #141414; text-shadow: 0 1px 4px rgba(255,255,255,.3); }
   .site-nav.is-light a img { filter: brightness(0); }
@@ -169,7 +168,7 @@ const active = (path: string) => currentPath === base + path ||
     .mobile-menu summary, .mobile-menu-links {
       background: radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.19), transparent 65%), linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.015)), rgba(65,65,65,.34);
       -webkit-backdrop-filter: blur(24px) saturate(185%); backdrop-filter: blur(24px) saturate(185%);
-      box-shadow: inset 0 1px 1px rgba(255,255,255,.29), inset 0 -1px 1px rgba(255,255,255,.11), 0 6px 22px rgba(0,0,0,.10);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.29), 0 6px 22px rgba(0,0,0,.10);
       border: 1px solid rgba(255,255,255,.075); border-radius: 30px;
     }
     .mobile-menu summary { list-style: none; cursor: pointer; min-width: 106px; height: 46px; border-radius:999px; display: grid; place-items: center; padding: 0 24px; box-sizing: border-box; }
